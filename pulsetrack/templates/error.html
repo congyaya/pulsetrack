@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block content %}
+<div class="empty-state">
+  <div class="big">⚠️</div>
+  <h2>Error {{ code }}</h2>
+  <p class="muted">{{ msg }}</p>
+  <p class="muted" style="font-size:12px">Correlation ID: {{ correlation }}</p>
+  <a class="btn secondary" href="{{ url_for('dashboard.index') }}">Back to dashboard</a>
+</div>
+{% endblock %}

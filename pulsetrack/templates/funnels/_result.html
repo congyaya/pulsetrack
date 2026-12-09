@@ -1,0 +1,30 @@
+{# HTMX fragment: funnel conversion result. #}
+{% if not result %}
+  <div class="empty-state" style="padding:24px"><p class="muted">Select at least one valid event.</p></div>
+{% else %}
+  <div class="row" style="justify-content:space-between; margin-bottom:12px">
+    <div class="metric-sub">
+      Overall conversion: <strong style="color:var(--success)">{{ result.overall_conversion_pct }}%</strong>
+      <span class="muted">· {{ window }}d window</span>
+    </div>
+    <a class="btn secondary small"
+       href="{{ url_for('exports.export_csv', report='funnel', window=window, app_id=app_id, steps=steps) }}">Export funnel CSV</a>
+  </div>
+  {% set top = result.steps[0].users_reached if result.steps else 0 %}
+  {% for s in result.steps %}
+  <div class="funnel-step">
+    <div class="row" style="justify-content:space-between; margin-bottom:4px">
+      <span><strong>{{ s.order }}.</strong> {{ s.event_name }}</span>
+      <span>
+        <span class="conv">{{ s.conversion_pct }}%</span>
+        {% if s.order > 1 %}<span class="dropoff">−{{ s.dropoff_pct }}%</span>{% endif %}
+      </span>
+    </div>
+    <div class="funnel-bar-track">
+      <div class="funnel-bar-fill" style="width: {{ (s.users_reached / top * 100) if top else 0 }}%">
+        {{ s.users_reached }} users
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+{% endif %}

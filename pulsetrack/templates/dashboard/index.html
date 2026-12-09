@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Dashboard</h1>
+  <div class="row">
+    {% if apps %}
+    <select hx-get="{{ url_for('dashboard.fragment') }}" hx-target="#metrics"
+            hx-include="[name='window']" name="app_id" hx-swap="innerHTML">
+      {% for a in apps %}
+      <option value="{{ a.id }}" {{ 'selected' if a.id == app_id }}>{{ a.name }}</option>
+      {% endfor %}
+    </select>
+    {% endif %}
+  </div>
+</div>
+
+{% if not apps %}
+  <div class="empty-state">
+    <div class="big">📭</div>
+    <p>No applications registered yet.</p>
+    {% if current_user.role == 'admin' %}
+      <a class="btn" href="{{ url_for('admin.index') }}">Register an app</a>
+    {% else %}
+      <p class="muted">Ask an administrator to register an app.</p>
+    {% endif %}
+  </div>
+{% else %}
+  <div id="metrics">
+    {% include "dashboard/_metrics.html" %}
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Administration</h1></div>
+
+{% if new_token %}
+<div class="card" style="border-color:var(--accent)">
+  <h3>New SDK token for "{{ new_token.app }}"</h3>
+  <p class="metric-sub">Copy it now — it is shown only once and stored as a one-way hash.</p>
+  <code class="token-reveal">{{ new_token.token }}</code>
+</div>
+{% endif %}
+
+<div class="grid cols-2">
+  <div class="card">
+    <h3>Register application</h3>
+    <form method="post" action="{{ url_for('admin.create_app_route') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="field">
+        <label>App name</label>
+        <input name="name" required maxlength="128" placeholder="My Mobile App">
+      </div>
+      <div class="field">
+        <label>Platform (optional)</label>
+        <input name="platform" maxlength="64" placeholder="ios / android">
+      </div>
+      <button class="btn" type="submit">Register app + issue token</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>Data retention</h3>
+    <form method="post" action="{{ url_for('admin.set_retention') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="field">
+        <label>Purge raw events older than</label>
+        <select name="purge_days">
+          {% for d in retention_choices %}
+          <option value="{{ d }}" {{ 'selected' if d == retention_days }}>{{ d }} days</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn secondary" type="submit">Save retention policy</button>
+    </form>
+    <form method="post" action="{{ url_for('admin.purge_now') }}" style="margin-top:12px">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="btn danger small" type="submit">Purge now</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Applications &amp; SDK tokens</h3>
+  {% if not apps %}
+    <div class="empty-state" style="padding:24px"><p class="muted">No applications registered yet.</p></div>
+  {% else %}
+  <table>
+    <thead>
+      <tr><th>App</th><th>Platform</th><th class="num">Events</th><th class="num">Active tokens</th><th>Token prefixes</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for row in apps %}
+      <tr>
+        <td><strong>{{ row.app.name }}</strong></td>
+        <td class="muted">{{ row.app.platform or '—' }}</td>
+        <td class="num">{{ row.app.event_count }}</td>
+        <td class="num">{{ row.app.active_tokens }}</td>
+        <td>
+          {% for t in row.tokens %}
+            <span class="pill {{ 'pill-muted' if t.revoked_at }}">{{ t.prefix }}{{ ' (revoked)' if t.revoked_at }}</span>
+          {% endfor %}
+        </td>
+        <td class="num">
+          <div class="row-actions">
+            <form method="post" action="{{ url_for('admin.rotate_token_route', app_id=row.app.id) }}" style="margin:0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="btn secondary small" type="submit">Rotate token</button>
+            </form>
+            <form method="post" action="{{ url_for('admin.sessionize', app_id=row.app.id) }}" style="margin:0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button class="btn secondary small" type="submit">Re-stitch sessions</button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

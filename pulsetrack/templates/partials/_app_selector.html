@@ -1,0 +1,15 @@
+{# Direct application selector for analysis pages. Submitting reloads the current
+   page (same endpoint) with the chosen app_id so app scope is selectable outside
+   the dashboard. Requires `apps` (list of {id, name}) and the active `app_id` in
+   the template context. Uses a minimal GET form so it works without JavaScript. #}
+{% if apps %}
+<form method="get" class="app-scope row" role="search" aria-label="Application scope">
+  <label for="app-scope-select" class="muted small">Application</label>
+  <select id="app-scope-select" name="app_id" onchange="this.form.submit()">
+    {% for a in apps %}
+    <option value="{{ a.id }}" {{ 'selected' if a.id == app_id }}>{{ a.name }}</option>
+    {% endfor %}
+  </select>
+  <noscript><button class="btn secondary small" type="submit">Go</button></noscript>
+</form>
+{% endif %}

@@ -1,0 +1,9 @@
+# PulseTrack Analytics Platform - pinned runtime + test dependencies.
+# All wheels are vendored under vendor/wheels/ and installed offline
+# (pip install --no-index --find-links vendor/wheels) inside the Docker image.
+Flask==3.1.3
+waitress==3.0.2
+bcrypt==5.0.0
+cryptography==48.0.0
+pytest==8.3.4
+requests==2.32.5

@@ -1,0 +1,25 @@
+# Keep the build context small and reproducible. The wheelhouse (vendor/wheels)
+# is intentionally NOT ignored - it is required for the offline install.
+.git
+.gitignore
+.claude
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local runtime artifacts (regenerated inside the container volume).
+instance/
+/exports/
+*.db
+*.db-wal
+*.db-shm
+*.key
+
+# Editor / OS noise
+.vscode/
+.idea/
+.DS_Store

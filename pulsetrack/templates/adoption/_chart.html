@@ -1,0 +1,22 @@
+{# HTMX fragment: feature adoption chart. #}
+{% if not data %}
+  <div class="empty-state" style="padding:24px"><p class="muted">Select a feature.</p></div>
+{% elif not data.series %}
+  <div class="empty-state" style="padding:24px"><p class="muted">No activity for "{{ data.feature_name }}".</p></div>
+{% else %}
+  <div class="row" style="justify-content:space-between; margin-bottom:12px">
+    <div class="metric-sub">
+      <strong>{{ data.feature_name }}</strong> · events: {{ data.events | join(', ') }}
+    </div>
+    <a class="btn secondary small"
+       href="{{ url_for('exports.export_csv', report='adoption', window=window, app_id=app_id, feature_id=data.feature_id) }}">Export adoption CSV</a>
+  </div>
+  {% for w in data.series %}
+  <div class="bar-row">
+    <div class="bar-label">{{ w.week }}</div>
+    <div class="bar-track"><div class="bar-fill" style="width: {{ w.adoption_pct }}%"></div></div>
+    <div class="bar-value">{{ w.adoption_pct }}%</div>
+  </div>
+  <div class="metric-sub" style="margin:-2px 0 8px 170px">{{ w.adopters }} / {{ w.active_users }} users</div>
+  {% endfor %}
+{% endif %}

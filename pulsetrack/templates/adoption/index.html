@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Adoption{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Feature Adoption</h1></div>
+{% include "partials/_app_selector.html" %}
+
+{% if not app_id %}
+  <div class="empty-state"><p>No application registered yet.</p></div>
+{% else %}
+<div class="grid cols-2">
+  <div class="card">
+    <h3>Features</h3>
+    {% if features %}
+    <div class="field">
+      <label>View adoption for</label>
+      <select name="feature_id"
+              hx-get="{{ url_for('adoption.fragment') }}"
+              hx-vals='{"app_id": "{{ app_id }}"}'
+              hx-target="#adoption-chart" hx-swap="innerHTML"
+              hx-trigger="change">
+        <option value="">— select feature —</option>
+        {% for f in features %}
+        <option value="{{ f.id }}">{{ f.name }} ({{ f.events | length }} events)</option>
+        {% endfor %}
+      </select>
+    </div>
+    <table>
+      <thead><tr><th>Feature</th><th>Events</th></tr></thead>
+      <tbody>
+        {% for f in features %}
+        <tr><td>{{ f.name }}</td><td class="muted">{{ f.events | join(', ') }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <div class="empty-state" style="padding:20px"><p class="muted">No features defined yet.</p></div>
+    {% endif %}
+
+    {% if current_user.role == 'admin' %}
+    <hr style="border-color:var(--border); margin:18px 0">
+    <h3>Define a feature</h3>
+    <form method="post" action="{{ url_for('adoption.create_feature') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="app_id" value="{{ app_id }}">
+      <div class="field">
+        <label>Feature name</label>
+        <input name="name" required placeholder="Onboarding">
+      </div>
+      <div class="field">
+        <label>Event names (comma-separated)</label>
+        <input name="events" required placeholder="signup, tutorial_start, tutorial_complete">
+      </div>
+      <button class="btn small" type="submit">Create feature</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3>Adoption over time</h3>
+    <div id="adoption-chart">
+      <div class="empty-state" style="padding:24px"><p class="muted">Select a feature to view adoption.</p></div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

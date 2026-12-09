@@ -1,0 +1,33 @@
+# Runtime state - never committed.
+instance/
+*.db
+*.db-wal
+*.db-shm
+*.key
+
+# Vendored wheels ARE committed: the air-gapped Docker build installs them
+# offline (pip install --no-index --find-links=/wheels). They must travel with
+# the repository, so they are intentionally NOT ignored here.
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# IDE / editor / tool directories
+.vscode/
+.idea/
+.codex/
+.opencode/
+
+# Exports
+/exports/
+*.csv

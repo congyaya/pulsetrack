@@ -1,0 +1,46 @@
+# PulseTrack Analytics Platform - canonical launch: `docker compose up --build`.
+#
+# A single self-contained service. The SQLite database and encryption key live
+# on a named volume so they survive restarts. No external services, no runtime
+# network egress (dependencies are baked into the image from the wheelhouse).
+
+services:
+  pulsetrack:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Base image from Docker Hub; override via PYTHON_BASE_IMAGE if a mirror is needed.
+        PYTHON_BASE_IMAGE: ${PYTHON_BASE_IMAGE:-python:3.12-slim}
+    image: pulsetrack:latest
+    container_name: pulsetrack
+    ports:
+      # Publish on the host loopback interface only. The service is not exposed
+      # on all host interfaces (no plain-HTTP listener on the LAN).
+      - "127.0.0.1:8000:8000"
+    environment:
+      # Stable secret so cookies survive restarts. Override in production.
+      PT_SECRET: "pulsetrack-dev-secret-change-me"
+      PT_ADMIN_USER: "admin"
+      PT_ADMIN_PASSWORD: "ChangeMe123!"
+      PT_SEED_DEMO: "true"
+      # The container is network-isolated; bind inside it to all interfaces so
+      # the loopback-only published port can reach the WSGI server. Host exposure
+      # is constrained by the 127.0.0.1 publish above, not by this bind.
+      PT_BIND_HOST: "0.0.0.0"
+      PT_PORT: "8000"
+      PT_LOG_LEVEL: "INFO"
+    volumes:
+      - pulsetrack_instance:/app/instance
+      - pulsetrack_exports:/app/exports
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4).status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  pulsetrack_instance:
+  pulsetrack_exports:

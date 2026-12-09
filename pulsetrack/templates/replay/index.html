@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Replay{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Session Replay</h1></div>
+{% include "partials/_app_selector.html" %}
+
+{% if not app_id or not sessions %}
+  <div class="empty-state"><p class="muted">No stitched sessions yet.</p></div>
+{% else %}
+<div class="grid cols-2">
+  <div class="card">
+    <h3>Recent Sessions</h3>
+    <table>
+      <thead><tr><th>Started</th><th class="num">Events</th><th class="num">Duration</th><th></th></tr></thead>
+      <tbody>
+        {% for s in sessions %}
+        <tr>
+          <td>{{ s.started_at_label }}</td>
+          <td class="num">{{ s.event_count }}</td>
+          <td class="num">{{ s.duration_label }}</td>
+          <td class="num">
+            <button class="btn secondary small"
+                    hx-get="{{ url_for('replay.session_view', app_id=app_id, session_key=s.session_key) }}"
+                    hx-target="#timeline" hx-swap="innerHTML">View</button>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <h3>Timeline</h3>
+    <div id="timeline">
+      <div class="empty-state" style="padding:24px"><p class="muted">Select a session to replay.</p></div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

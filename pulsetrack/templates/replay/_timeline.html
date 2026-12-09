@@ -1,0 +1,35 @@
+{# HTMX fragment: chronological session event stream (12-hour timestamps). #}
+<div class="row" style="justify-content:space-between; margin-bottom:10px">
+  <div class="metric-sub">
+    User <strong>{{ stream.user }}</strong> · {{ stream.date_label }} ·
+    {{ stream.started_label }} → {{ stream.ended_label }} ·
+    {{ stream.event_count }} events · {{ stream.duration_label }}
+  </div>
+  {% if stream.events %}
+  <a class="btn secondary small"
+     href="{{ url_for('exports.export_csv', report='replay', app_id=app_id, session_key=stream.session_key) }}">Export session CSV</a>
+  {% endif %}
+</div>
+{% if not stream.events %}
+  <div class="empty-state" style="padding:24px"><p class="muted">No events in this session.</p></div>
+{% else %}
+<table>
+  <thead><tr><th>Time</th><th>Event</th><th>Screen</th><th>Device</th></tr></thead>
+  <tbody>
+    {% for e in stream.events %}
+    <tr>
+      <td class="muted">{{ e.time_label }}</td>
+      <td><strong>{{ e.event_name }}</strong>
+        {% if e.properties %}
+          <div class="metric-sub">
+            {% for k, v in e.properties.items() %}<span class="pill">{{ k }}={{ v }}</span> {% endfor %}
+          </div>
+        {% endif %}
+      </td>
+      <td>{{ e.screen_name }}</td>
+      <td class="muted">{{ e.device_model }} {{ e.os_version }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}

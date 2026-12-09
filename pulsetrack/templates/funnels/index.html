@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Funnels{% endblock %}
+{% block content %}
+{% macro step_select(events) %}
+  <select name="steps">
+    <option value="">— select event —</option>
+    {% for e in events %}<option value="{{ e }}">{{ e }}</option>{% endfor %}
+  </select>
+{% endmacro %}
+{% macro step_field(events) %}
+  <div class="field step-field">
+    <label></label>
+    <div class="row step-row">
+      {{ step_select(events) }}
+      <button type="button" class="btn secondary small step-move" onclick="moveStep(this, -1)"
+              title="Move step up" aria-label="Move step up">↑</button>
+      <button type="button" class="btn secondary small step-move" onclick="moveStep(this, 1)"
+              title="Move step down" aria-label="Move step down">↓</button>
+    </div>
+  </div>
+{% endmacro %}
+<div class="page-head">
+  <h1>Funnel Builder</h1>
+  <span class="muted">Up to {{ max_steps }} sequential steps</span>
+</div>
+
+{% if not app_id %}
+  <div class="empty-state"><p>No application registered yet.</p></div>
+{% else %}
+{% include "partials/_app_selector.html" %}
+<div class="grid cols-2">
+  <div class="card">
+    <h3>Steps</h3>
+    <form id="funnel-form"
+          hx-post="{{ url_for('funnels.compute') }}"
+          hx-target="#funnel-result" hx-swap="innerHTML"
+          hx-trigger="change, submit">
+      <input type="hidden" name="app_id" value="{{ app_id }}">
+      <div class="field">
+        <label>Window (days)</label>
+        <select name="window">
+          <option value="7">7</option>
+          <option value="14">14</option>
+          <option value="30" selected>30</option>
+        </select>
+      </div>
+      <div id="steps-container">
+        {{ step_field(available_events) }}
+      </div>
+      <div class="row">
+        <button type="button" class="btn secondary small" onclick="addStep()">+ Add step</button>
+        <button type="button" class="btn secondary small" onclick="removeStep()">− Remove step</button>
+        <button type="submit" class="btn small">Compute</button>
+        <span class="htmx-indicator"><span class="spinner"></span></span>
+      </div>
+    </form>
+  </div>
+  <div class="card">
+    <h3>Conversion</h3>
+    <div id="funnel-result">
+      <div class="empty-state" style="padding:24px"><p class="muted">Add steps to see conversion.</p></div>
+    </div>
+  </div>
+</div>
+
+<template id="step-template">
+  {{ step_field(available_events) }}
+</template>
+
+<script>
+  const MAX_STEPS = {{ max_steps }};
+  function renumber() {
+    document.querySelectorAll('#steps-container .step-field label')
+      .forEach((l, i) => l.textContent = 'Step ' + (i + 1));
+  }
+  function addStep() {
+    const c = document.getElementById('steps-container');
+    if (c.querySelectorAll('.step-field').length >= MAX_STEPS) return;
+    const tpl = document.getElementById('step-template').content.cloneNode(true);
+    c.appendChild(tpl);
+    renumber();
+    htmx.process(c);
+  }
+  function removeStep() {
+    const fields = document.querySelectorAll('#steps-container .step-field');
+    if (fields.length > 1) { fields[fields.length - 1].remove(); renumber(); }
+  }
+  // Reorder a step relative to its neighbour, renumber, and recompute so the
+  // submitted step order (DOM order of the <select name="steps"> inputs) matches
+  // the displayed order.
+  function moveStep(btn, dir) {
+    const field = btn.closest('.step-field');
+    const c = document.getElementById('steps-container');
+    if (dir < 0) {
+      const prev = field.previousElementSibling;
+      if (!prev) return;
+      c.insertBefore(field, prev);
+    } else {
+      const next = field.nextElementSibling;
+      if (!next) return;
+      c.insertBefore(next, field);
+    }
+    renumber();
+    htmx.trigger('#funnel-form', 'submit');
+  }
+  renumber();
+</script>
+{% endif %}
+{% endblock %}

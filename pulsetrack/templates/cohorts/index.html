@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Cohorts{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Retention Cohorts</h1>
+  <a class="btn secondary small" href="{{ url_for('exports.export_csv', report='cohorts', app_id=app_id) }}">Export CSV</a>
+</div>
+{% include "partials/_app_selector.html" %}
+
+{% if not app_id or not grid or not grid.cohorts %}
+  <div class="empty-state"><p class="muted">Not enough data to build cohorts yet.</p></div>
+{% else %}
+<div class="card" style="overflow-x:auto">
+  <table>
+    <thead>
+      <tr>
+        <th>Cohort (week)</th>
+        <th class="num">Users</th>
+        {% for d in day_headers %}<th class="num">Day {{ d }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in grid.cohorts %}
+      <tr>
+        <td>{{ c.label }}</td>
+        <td class="num">{{ c.size }}</td>
+        {% for cell in c.cells %}
+          {% if cell is none %}
+            <td class="cohort-cell cohort-empty">·</td>
+          {% else %}
+            <td class="cohort-cell" style="background: rgba(99,102,241,{{ (cell/100)*0.7 }})">{{ cell }}%</td>
+          {% endif %}
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="metric-sub" style="margin-top:10px">Each cell shows the percentage of the weekly cohort active on that day relative to first-seen (Day 1 = 100%).</p>
+{% endif %}
+{% endblock %}
